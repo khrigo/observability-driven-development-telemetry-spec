@@ -1,5 +1,7 @@
 # Observability-Driven Development Telemetry Contract Specification
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25539410.svg)](https://doi.org/10.5281/zenodo.25539410)
+
 An OpenTelemetry-aligned specification for declaring a service's telemetry — metrics, spans, log events and SLOs — *before* a feature is built, plus a pre-merge validator that enforces it in CI. This repository is the open-source companion artifact to *"Observability-Driven Development: Designing Telemetry Before Features in Service-Oriented Systems"* (DOI: [10.2139/ssrn.7807926](https://doi.org/10.2139/ssrn.7807926)).
 
 > **Disclaimer:** The example service and identifiers are synthetic and vendor-neutral.
