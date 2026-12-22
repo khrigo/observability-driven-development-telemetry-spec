@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telemetry Contract",
+  "description": "Telemetry a service commits to emit before a feature is merged. Names follow OpenTelemetry semantic-convention style.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "service",
+    "signals"
+  ],
+  "$defs": {
+    "otelName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Dot-namespaced lowercase name, e.g. checkout.order.placed"
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "int",
+            "double",
+            "boolean",
+            "string[]"
+          ]
+        },
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "cardinality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "low"
+        },
+        "pii": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          }
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "instrument",
+        "unit",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/otelName"
+        },
+        "instrument": {
+          "enum": [
+            "counter",
+            "up_down_counter",
+            "histogram",
+            "gauge"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "^(1|ms|s|By|\\{[a-z_]+\\}|%)$",
+          "description": "UCUM-style unit as recommended by OpenTelemetry"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        },
+        "histogram_buckets": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "server",
+            "client",
+            "internal",
+            "producer",
+            "consumer"
+          ]
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/otelName"
+          }
+        },
+        "record_exceptions": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_name",
+        "severity"
+      ],
+      "properties": {
+        "event_name": {
+          "$ref": "#/$defs/otelName"
+        },
+        "severity": {
+          "enum": [
+            "DEBUG",
+            "INFO",
+            "WARN",
+            "ERROR",
+            "FATAL"
+          ]
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        },
+        "correlate_with_trace": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  },
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "owner",
+        "tier"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]+$"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "tier": {
+          "enum": [
+            "critical",
+            "standard",
+            "best_effort"
+          ]
+        },
+        "resource_attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "hypothesis": {
+          "type": "string"
+        },
+        "success_metric": {
+          "type": "string"
+        }
+      }
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/log"
+          }
+        }
+      }
+    },
+    "slos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "sli",
+          "objective",
+          "window"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sli": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "metric"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "availability",
+                  "latency",
+                  "freshness",
+                  "correctness"
+                ]
+              },
+              "metric": {
+                "$ref": "#/$defs/otelName"
+              },
+              "good_filter": {
+                "type": "string"
+              },
+              "total_filter": {
+                "type": "string"
+              },
+              "threshold_ms": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "objective": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 100
+          },
+          "window": {
+            "type": "string",
+            "pattern": "^\\d+[dh]$"
+          },
+          "alerting": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "burn_rates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "long_window",
+                    "short_window",
+                    "factor"
+                  ],
+                  "properties": {
+                    "long_window": {
+                      "type": "string"
+                    },
+                    "short_window": {
+                      "type": "string"
+                    },
+                    "factor": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              },
+              "route": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dashboards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "runbook_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  }
+}

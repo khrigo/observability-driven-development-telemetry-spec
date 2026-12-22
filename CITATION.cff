@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this telemetry contract specification or validator, please cite the accompanying paper."
+title: "Observability-Driven Development Telemetry Contract Specification"
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+license: MIT
+authors:
+  - family-names: Khrypchenko
+    given-names: Ihor
+    orcid: "https://orcid.org/0009-0007-4064-1434"
+keywords:
+  - observability
+  - OpenTelemetry
+  - telemetry contracts
+  - SLO
+  - SLI
+  - service-oriented architecture
+preferred-citation:
+  type: article
+  title: "Observability-Driven Development: Designing Telemetry Before Features in Service-Oriented Systems"
+  authors:
+    - family-names: Khrypchenko
+      given-names: Ihor
+      orcid: "https://orcid.org/0009-0007-4064-1434"
+  year: 2026
+  doi: "10.2139/ssrn.7807926"
+  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7807926"
+  journal: "SSRN Electronic Journal"

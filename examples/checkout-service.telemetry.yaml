@@ -1,0 +1,63 @@
+contract_version: 1.2.0
+service:
+  name: checkout-service
+  namespace: commerce
+  owner: team-payments
+  tier: critical
+  resource_attributes:
+    deployment.environment: production
+feature:
+  key: one-click-reorder
+  hypothesis: Returning customers complete reorders faster with a single confirmation step.
+  success_metric: checkout.reorder.completed
+signals:
+  metrics:
+    - name: checkout.request.count
+      instrument: counter
+      unit: "{request}"
+      description: Count of checkout API requests by route and status class.
+      attributes:
+        - {name: http.route, type: string, required: true, cardinality: low}
+        - {name: http.response.status_code, type: int, required: true, cardinality: low}
+    - name: checkout.request.duration
+      instrument: histogram
+      unit: ms
+      description: Server-side duration of checkout API requests.
+      histogram_buckets: [25, 50, 100, 200, 300, 500, 1000, 2500]
+      attributes:
+        - {name: http.route, type: string, required: true}
+    - name: checkout.reorder.completed
+      instrument: counter
+      unit: "{order}"
+      description: Reorders completed through the one-click flow.
+      attributes:
+        - {name: payment.method, type: string, allowed_values: [card, wallet, bank]}
+  spans:
+    - name: POST /checkout/reorder
+      kind: server
+      attributes:
+        - {name: order.item_count, type: int}
+      events: [checkout.payment.authorized, checkout.payment.declined]
+    - name: payments.authorize
+      kind: client
+  logs:
+    - event_name: checkout.payment.declined
+      severity: WARN
+      attributes:
+        - {name: decline.reason_code, type: string, cardinality: medium}
+slos:
+  - name: checkout-availability
+    sli: {type: availability, metric: checkout.request.count, good_filter: "http.response.status_code < 500", total_filter: "true"}
+    objective: 99.9
+    window: 28d
+    alerting:
+      route: payments-oncall
+      burn_rates:
+        - {long_window: 1h, short_window: 5m, factor: 14.4}
+        - {long_window: 6h, short_window: 30m, factor: 6}
+  - name: checkout-latency
+    sli: {type: latency, metric: checkout.request.duration, threshold_ms: 300}
+    objective: 99.0
+    window: 28d
+dashboards: [checkout-overview]
+runbook_url: https://runbooks.example.com/checkout-service

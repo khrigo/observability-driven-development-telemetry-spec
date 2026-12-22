@@ -1,0 +1,25 @@
+# SLO / SLI contract template — copy into your service's telemetry contract under "slos".
+# Every SLI must reference a metric declared in signals.metrics of the same contract.
+slos:
+  - name: <service>-availability
+    description: Fraction of valid requests served without a server error.
+    sli:
+      type: availability
+      metric: <namespace>.request.count          # counter
+      good_filter: 'http.response.status_code < 500'
+      total_filter: 'true'
+    objective: 99.9                             # percent
+    window: 28d
+    alerting:
+      route: <oncall-rotation>
+      burn_rates:                               # multi-window, multi-burn-rate
+        - {long_window: 1h, short_window: 5m, factor: 14.4}
+        - {long_window: 6h, short_window: 30m, factor: 6}
+  - name: <service>-latency
+    description: Fraction of valid requests completed under the latency threshold.
+    sli:
+      type: latency
+      metric: <namespace>.request.duration       # histogram, unit ms
+      threshold_ms: 300
+    objective: 99.0
+    window: 28d
